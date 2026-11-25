@@ -1,0 +1,12 @@
+import Library.Testing;
+import Steam;
+
+void testFacadeImport() {
+	Expect.intEq(SteamShortcut.idOf("Chrome", "/bin/chrome"), 3978799283LL);
+}
+
+int main() {
+	TestSuite suite = TestSuite("steam_facade");
+	suite.add("facade import", testFacadeImport);
+	return suite.run();
+}
