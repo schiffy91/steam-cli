@@ -1,11 +1,9 @@
 /* Steam's shortcut file: numbers, entries kept byte for byte, the one entry a program asks for, and
  * what is refused. Bytes and files only, so every target runs it. */
 
-import Library.Bytes;
-import Library.FileSystem;
+import Library.System.FileSystem;
 import Steam.SteamShortcuts;
 import Library.Testing;
-import Library.Vector;
 
 void text(Bytes out, string value) {
 	out.appendBytes(Bytes.fromString(value));
@@ -54,8 +52,8 @@ Bytes file(Vector<Bytes> bodies) {
 }
 
 bool holds(Bytes whole, Bytes part) {
-	for (int start = 0; start + part.length() <= whole.length(); start++) {
-		if (whole.slice(start, start + part.length()).equals(part)) { return true; }
+	for (int start = 0; start + part.length <= whole.length; start++) {
+		if (whole.slice(start, start + part.length) == part) { return true; }
 	}
 	return false;
 }
@@ -146,7 +144,7 @@ void testChangedFields() {
 	SteamShortcut read = SteamShortcuts.parse(shortcuts.render()).entries.get(0);
 	Expect.isTrue(read.icon == "/icons/older.png" && read.id == 4000000001LL, "an entry gains the icon and the number it lacked");
 	Expect.isTrue(holds(shortcuts.render(), Bytes.fromString("a tag's own field, not the entry's")), "its tags are untouched");
-	Expect.intEq((long long)read.body().length(), (long long)old.body().length());
+	Expect.intEq((long long)read.body().length, (long long)old.body().length);
 
 	/* A number that follows the icon moves when the icon grows. */
 	Bytes body = Bytes();
@@ -173,7 +171,7 @@ void testChangedFields() {
 
 Bytes broken(int which) {
 	Bytes whole = file([foreign("Game", "/games/game", 7LL)]);
-	if (which == 0) { return whole.slice(0, whole.length() - 1); }
+	if (which == 0) { return whole.slice(0, whole.length - 1); }
 	if (which == 1) { whole.append(0); return whole; }
 	if (which == 2) { return Bytes.fromString("\"shortcuts\"\n{\n}\n"); }
 	Bytes body = Bytes();

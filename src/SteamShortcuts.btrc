@@ -6,10 +6,7 @@
  * a newer Steam adds survive. A file with content the reader cannot walk is
  * refused with a thrown message, never rewritten. */
 
-import Library.Bytes;
-import Library.FileSystem;
-import Library.Strings;
-import Library.Vector;
+import Library.System.FileSystem;
 
 /* The four pictures Steam shows for a shortcut. */
 enum SteamPicture {
@@ -29,7 +26,7 @@ class SteamBinaryCursor {
 	}
 
 	public int next() {
-		if (self.offset >= self.data.length()) { throw "Truncated shortcuts.vdf"; }
+		if (self.offset >= self.data.length) { throw "Truncated shortcuts.vdf"; }
 		self.offset++;
 		return self.data.get(self.offset - 1);
 	}
@@ -41,7 +38,7 @@ class SteamBinaryCursor {
 	}
 
 	public void skip(int count) {
-		if (self.offset + count > self.data.length()) { throw "Truncated shortcuts.vdf"; }
+		if (self.offset + count > self.data.length) { throw "Truncated shortcuts.vdf"; }
 		self.offset += count;
 	}
 }
@@ -74,7 +71,7 @@ class SteamShortcut {
 	class long long crc32(string text) {
 		Bytes bytes = Bytes.fromString(text);
 		long long crc = 0xFFFFFFFFLL;
-		for (int index = 0; index < bytes.length(); index++) {
+		for (int index = 0; index < bytes.length; index++) {
 			crc = crc ^ (long long)bytes.get(index);
 			for (int bit = 0; bit < 8; bit++) { crc = (crc & 1LL) != 0LL ? ((crc >> 1) ^ 0xEDB88320LL) : (crc >> 1); }
 		}
@@ -178,12 +175,12 @@ class SteamShortcut {
 
 	/* Only the icon field changes; an entry without one gains it before its closing byte. */
 	public void setIcon(string icon) {
-		int start = self.iconStart >= 0 ? self.iconStart : self._body.length() - 1;
+		int start = self.iconStart >= 0 ? self.iconStart : self._body.length - 1;
 		int end = self.iconEnd >= 0 ? self.iconEnd : start;
 		Bytes body = self._body.slice(0, start);
 		SteamShortcut.appendField(body, "icon", icon);
-		int grown = body.length() - end;
-		body.appendBytes(self._body.slice(end, self._body.length()));
+		int grown = body.length - end;
+		body.appendBytes(self._body.slice(end, self._body.length));
 		if (self.idStart >= end) { self.idStart += grown; }
 		self.iconStart = start;
 		self.iconEnd = end + grown;
@@ -196,7 +193,7 @@ class SteamShortcut {
 		if (self.idStart < 0) {
 			Bytes body = Bytes();
 			SteamShortcut.appendNumber(body, "appid", id);
-			int grown = body.length();
+			int grown = body.length;
 			body.appendBytes(self._body);
 			self._body = body;
 			self.idStart = grown - 4;
@@ -210,7 +207,7 @@ class SteamShortcut {
 	}
 
 	/* The entry as the file holds it: its fields through its closing byte. */
-	public Bytes body() { return self._body.slice(0, self._body.length()); }
+	public Bytes body() { return self._body.slice(0, self._body.length); }
 
 	public void appendTo(Bytes out) { out.appendBytes(self._body); }
 
@@ -248,7 +245,7 @@ class SteamShortcuts {
 			cursor.text();
 			shortcuts.entries.push(SteamShortcut.read(cursor));
 		}
-		if (cursor.next() != 8 || cursor.offset != data.length()) { throw "Trailing bytes in shortcuts.vdf"; }
+		if (cursor.next() != 8 || cursor.offset != data.length) { throw "Trailing bytes in shortcuts.vdf"; }
 		return shortcuts;
 	}
 

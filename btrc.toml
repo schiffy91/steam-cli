@@ -2,4 +2,4 @@ manifest-version = 1
 
 [package]
 name = "Steam"
-exports = ["Steam", "SteamShortcuts"]
+exports = ["SteamShortcuts"]
