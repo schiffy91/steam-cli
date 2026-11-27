@@ -20,10 +20,15 @@ python3 -m src.compiler.python.main tests/SteamFacade.btrc -o out.c
 
 The run resolves `import Steam;` and `import Steam.SteamShortcuts;` through `tests/btrc.toml` and the existing `tests/btrc.lock`, so the lock still matches both manifests.
 
+The emitted C was then compiled with `cc -std=c11` and run on macOS:
+
+- `SteamShortcuts` prints exactly `tests/expected/SteamShortcuts.stdout`.
+- `SteamFacade` prints `PASS: steam_facade (1 cases)`.
+
 ## What was not checked
 
-- The generated C was not compiled and the tests were not run. `nix flake check` builds against the btrc flake input, which still points at the old stdlib.
-- Nothing here is specific to Linux, so no part of this repository was out of reach on macOS.
+- `nix flake check` was not run. It builds against the btrc flake input, which still points at the old stdlib.
+- The Linux builds were not made. Nothing here is specific to an operating system, so this is the same code the macOS run exercised.
 
 ## Remaining steps
 
