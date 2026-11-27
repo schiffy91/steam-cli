@@ -1,0 +1,35 @@
+# Migrate to btrc's restructured standard library (Wave 10)
+
+## What changed
+
+- `src/SteamShortcuts.btrc` and `tests/SteamShortcuts.btrc` went through btrc's migration codemod (`python3 -m src.devex.migrate`).
+  - `import Library.FileSystem;` is now `import Library.System.FileSystem;`.
+  - The imports of `Library.Bytes`, `Library.Strings` and `Library.Vector` are gone, because the Core prelude brings those modules into every program.
+  - `.length()` is now the `.length` property.
+  - `Bytes.equals(other)` is now `==`.
+- `btrc.toml`, `tests/btrc.toml`, `tests/btrc.lock`, `src/Steam.btrc` and `tests/SteamFacade.btrc` are unchanged. The codemod removed the `Steam` export and the tests' `Steam = { path = ".." }` dependency, because it treats every `Steam` as the retired stdlib module. Both are restored here: this repository is where that package now lives.
+
+## What was checked
+
+Both test programs transpile with no diagnostics through the Python reference compiler of the new btrc tree (btrc `a299d644c`, on macOS aarch64):
+
+```sh
+python3 -m src.compiler.python.main tests/SteamShortcuts.btrc -o out.c
+python3 -m src.compiler.python.main tests/SteamFacade.btrc -o out.c
+```
+
+The run resolves `import Steam;` and `import Steam.SteamShortcuts;` through `tests/btrc.toml` and the existing `tests/btrc.lock`, so the lock still matches both manifests.
+
+## What was not checked
+
+- The generated C was not compiled and the tests were not run. `nix flake check` builds against the btrc flake input, which still points at the old stdlib.
+- Nothing here is specific to Linux, so no part of this repository was out of reach on macOS.
+
+## Remaining steps
+
+1. Bump the `btrc` flake input to the revision that lands the restructured stdlib (`nix flake update btrc`) and commit `flake.lock`.
+2. Run `nix flake check --print-build-logs` and `./ci/checks.sh`. `unit-steam-shortcuts` must print `tests/expected/SteamShortcuts.stdout` and `PASS: steam_facade (1 cases)`.
+
+## Merge order
+
+This one merges first. btrc removed `Library.Steam` from its stdlib, and semu and nixos take this repository as a flake input for it, so their migrations depend on this branch being on `main`.

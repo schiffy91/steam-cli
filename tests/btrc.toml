@@ -4,3 +4,4 @@ manifest-version = 1
 name = "steam_cli_tests"
 
 [dependencies]
+Steam = { path = ".." }
