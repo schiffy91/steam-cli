@@ -7,11 +7,11 @@
   - The imports of `Library.Bytes`, `Library.Strings` and `Library.Vector` are gone, because the Core prelude brings those modules into every program.
   - `.length()` is now the `.length` property.
   - `Bytes.equals(other)` is now `==`.
-- `btrc.toml`, `tests/btrc.toml`, `tests/btrc.lock`, `src/Steam.btrc` and `tests/SteamFacade.btrc` are unchanged. The codemod removed the `Steam` export and the tests' `Steam = { path = ".." }` dependency, because it treats every `Steam` as the retired stdlib module. Both are restored here: this repository is where that package now lives.
+- `btrc.toml`, `tests/btrc.toml`, `tests/btrc.lock`, `src/Steam.btrc` and `tests/SteamFacade.btrc` are unchanged. The codemod of btrc `a299d644c` removed the `Steam` export and the tests' `Steam = { path = ".." }` dependency, because it treated every `Steam` as the retired stdlib module. Both are restored here: this repository is where that package now lives. The improved codemod of btrc `8525f5920` keeps a package's own exports and its path dependencies, and changes nothing on this branch.
 
 ## What was checked
 
-Both test programs transpile with no diagnostics through the Python reference compiler of the new btrc tree (btrc `a299d644c`, on macOS aarch64):
+Both test programs transpile with no diagnostics through the Python reference compiler of the new btrc tree (btrc `a299d644c` for the first pass, rechecked with `8525f5920`, which adds the stdlib and codemod fix pass, on macOS aarch64):
 
 ```sh
 python3 -m src.compiler.python.main tests/SteamShortcuts.btrc -o out.c
@@ -24,6 +24,8 @@ The emitted C was then compiled with `cc -std=c11` and run on macOS:
 
 - `SteamShortcuts` prints exactly `tests/expected/SteamShortcuts.stdout`.
 - `SteamFacade` prints `PASS: steam_facade (1 cases)`.
+
+Both results are the same with `8525f5920`.
 
 ## What was not checked
 
